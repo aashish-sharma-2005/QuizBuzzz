@@ -1,0 +1,19 @@
+# One command to run everything on any server:   docker compose up -d --build
+# Then open http://<server-ip>:5000  (put Nginx/Caddy with HTTPS in front for a real domain)
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: [mongo]
+    ports: ["5000:5000"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/quizbuzz
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in a .env file next to this one}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5000}
+      TEACHER_SIGNUP_CODE: ${TEACHER_SIGNUP_CODE:-}
+volumes:
+  mongo-data:
